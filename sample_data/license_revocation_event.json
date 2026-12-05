@@ -1,0 +1,19 @@
+{
+  "scenario_name": "emergency_hvac_license_revocation_and_shift_blackout",
+  "license_revocation": {
+    "rule_id": "EMB-BJ-101-REG",
+    "tech_id": "TECH-BJ-101",
+    "category": "ac_repair",
+    "level": "regulatory_ban",
+    "reason": "high_altitude_permit_suspended_by_audit",
+    "effective_from": "2026-12-04T00:00:00Z",
+    "effective_until": "2026-12-31T23:59:59Z"
+  },
+  "roster_blackout": {
+    "blackout_id": "BLK-BJ-103-EMERG",
+    "tech_id": "TECH-BJ-103",
+    "start_at": "2026-12-04T04:00:00Z",
+    "end_at": "2026-12-04T06:30:00Z",
+    "reason": "emergency_equipment_recall"
+  }
+}

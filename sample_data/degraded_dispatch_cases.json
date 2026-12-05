@@ -1,0 +1,69 @@
+{
+  "cases": [
+    {
+      "case_id": "DEG-OOD-COORDS",
+      "trap": "TRAP-44",
+      "description": "客户定位漂移至北京校准服务网格外（廊坊远郊）",
+      "request": {
+        "request_id": "REQ-DEG-OOD-01",
+        "city_code": "BJ",
+        "service_category": "ac_repair",
+        "customer_lat": 39.5120,
+        "customer_lon": 116.7250,
+        "appointment_at": "2026-12-04T04:30:00Z",
+        "duration_min": 60,
+        "surge_level": 0.3,
+        "top_k": 5,
+        "relevant_tech_ids": []
+      }
+    },
+    {
+      "case_id": "DEG-SHIFT-BOUNDARY",
+      "trap": "TRAP-23",
+      "description": "预约起始时刻恰好踩在技师班次结束边界 05:00:00Z",
+      "request": {
+        "request_id": "REQ-DEG-SHIFT-02",
+        "city_code": "BJ",
+        "service_category": "ac_repair",
+        "customer_lat": 39.9145,
+        "customer_lon": 116.4690,
+        "appointment_at": "2026-12-04T05:00:00Z",
+        "duration_min": 60,
+        "surge_level": 0.1,
+        "top_k": 5,
+        "relevant_tech_ids": ["TECH-BJ-102"]
+      }
+    },
+    {
+      "case_id": "DEG-CERT-OVERLAP",
+      "trap": "TRAP-25",
+      "description": "为同一技师重复下发有效期重叠且等级冲突的资质证书",
+      "conflicting_cert": {
+        "cert_id": "CERT-BJ-101-AC-DUP",
+        "tech_id": "TECH-BJ-101",
+        "category": "ac_repair",
+        "tier": "junior_hvac",
+        "status": "active",
+        "valid_from": "2026-06-01T00:00:00Z",
+        "valid_until": "2028-01-01T00:00:00Z"
+      }
+    },
+    {
+      "case_id": "DEG-ZERO-BOOKABLE",
+      "trap": "TRAP-43",
+      "description": "全城全部匹配品类技师被禁派或处于停业/停班状态时的零可预约安全降级",
+      "request": {
+        "request_id": "REQ-DEG-ZERO-04",
+        "city_code": "SZ",
+        "service_category": "ac_repair",
+        "customer_lat": 22.5431,
+        "customer_lon": 114.0579,
+        "appointment_at": "2026-12-04T04:30:00Z",
+        "duration_min": 60,
+        "surge_level": 0.5,
+        "top_k": 5,
+        "relevant_tech_ids": []
+      }
+    }
+  ]
+}

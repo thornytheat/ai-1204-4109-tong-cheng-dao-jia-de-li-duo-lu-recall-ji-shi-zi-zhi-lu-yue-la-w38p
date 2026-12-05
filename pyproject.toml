@@ -1,0 +1,15 @@
+[build-system]
+requires = []
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "local-service-dispatch"
+version = "0.1.0"
+description = "同城到家服务多路地理召回、技师班次履约封禁与资质过期拦截网关"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.unittest]
+start-directory = "tests"
+pattern = "test_*.py"

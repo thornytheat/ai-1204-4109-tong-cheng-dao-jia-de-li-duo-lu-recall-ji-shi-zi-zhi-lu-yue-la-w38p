@@ -1,0 +1,68 @@
+{
+  "policy_version": "sla-2026.12-r1",
+  "grid_precision": 5,
+  "rrf_k": 45,
+  "channel_weights": {
+    "proximity": 0.45,
+    "rating": 0.30,
+    "repeat_booking": 0.25
+  },
+  "blend_weights": {
+    "fused_recall": 0.50,
+    "eta_headroom": 0.25,
+    "cert_trust": 0.15,
+    "roster_slack": 0.10
+  },
+  "sla": {
+    "base_speed_kmph": 24.0,
+    "dispatch_overhead_min": 8.0,
+    "default_max_radius_km": 12.0,
+    "default_max_eta_min": 55.0,
+    "peak_hours_utc": [1, 2, 3, 10, 11, 12],
+    "peak_traffic_multiplier": 1.35,
+    "surge_radius_shrink_per_unit": 0.18,
+    "min_surge_radius_km": 3.5,
+    "cache_ttl_seconds": 300
+  },
+  "city_zones": [
+    {
+      "city_code": "BJ",
+      "city_name": "北京城区到家网格",
+      "center_lat": 39.9219,
+      "center_lon": 116.4435,
+      "min_lat": 39.7500,
+      "max_lat": 40.1200,
+      "min_lon": 116.1800,
+      "max_lon": 116.6800,
+      "max_zone_radius_km": 28.0,
+      "calibrated_std_km": 9.5,
+      "ood_z_threshold": 3.0
+    },
+    {
+      "city_code": "SH",
+      "city_name": "上海浦东浦西到家网格",
+      "center_lat": 31.2304,
+      "center_lon": 121.4737,
+      "min_lat": 31.0500,
+      "max_lat": 31.4200,
+      "min_lon": 121.2500,
+      "max_lon": 121.7500,
+      "max_zone_radius_km": 26.0,
+      "calibrated_std_km": 8.8,
+      "ood_z_threshold": 3.0
+    },
+    {
+      "city_code": "SZ",
+      "city_name": "深圳南山福田到家网格",
+      "center_lat": 22.5431,
+      "center_lon": 114.0579,
+      "min_lat": 22.4500,
+      "max_lat": 22.6800,
+      "min_lon": 113.8600,
+      "max_lon": 114.2400,
+      "max_zone_radius_km": 22.0,
+      "calibrated_std_km": 7.5,
+      "ood_z_threshold": 3.0
+    }
+  ]
+}

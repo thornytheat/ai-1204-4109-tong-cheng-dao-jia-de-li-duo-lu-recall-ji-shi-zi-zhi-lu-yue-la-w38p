@@ -1,0 +1,365 @@
+{
+  "stores": [
+    {
+      "store_id": "ST-BJ-CY01",
+      "store_name": "朝阳双井家电维保站",
+      "city_code": "BJ",
+      "lat": 39.8938,
+      "lon": 116.4618,
+      "status": "open",
+      "max_service_radius_km": 11.5,
+      "max_eta_min": 48.0,
+      "service_categories": ["ac_repair", "appliance_clean", "plumbing"],
+      "open_hour_utc": 0,
+      "close_hour_utc": 15
+    },
+    {
+      "store_id": "ST-BJ-CY02",
+      "store_name": "望京酒仙桥快修中心",
+      "city_code": "BJ",
+      "lat": 39.9924,
+      "lon": 116.4809,
+      "status": "open",
+      "max_service_radius_km": 12.0,
+      "max_eta_min": 50.0,
+      "service_categories": ["ac_repair", "appliance_clean"],
+      "open_hour_utc": 0,
+      "close_hour_utc": 15
+    },
+    {
+      "store_id": "ST-BJ-HD03",
+      "store_name": "中关村知春路服务网点",
+      "city_code": "BJ",
+      "lat": 39.9762,
+      "lon": 116.3321,
+      "status": "closed_maintenance",
+      "max_service_radius_km": 10.0,
+      "max_eta_min": 45.0,
+      "service_categories": ["ac_repair", "plumbing"],
+      "open_hour_utc": 0,
+      "close_hour_utc": 14
+    },
+    {
+      "store_id": "ST-BJ-FT04",
+      "store_name": "丰台草桥社区维修部",
+      "city_code": "BJ",
+      "lat": 39.8458,
+      "lon": 116.3514,
+      "status": "open",
+      "max_service_radius_km": 9.0,
+      "max_eta_min": 42.0,
+      "service_categories": ["ac_repair", "plumbing"],
+      "open_hour_utc": 0,
+      "close_hour_utc": 14
+    },
+    {
+      "store_id": "ST-SH-PD01",
+      "store_name": "浦东陆家嘴世纪大道站",
+      "city_code": "SH",
+      "lat": 31.2286,
+      "lon": 121.5271,
+      "status": "open",
+      "max_service_radius_km": 11.0,
+      "max_eta_min": 46.0,
+      "service_categories": ["plumbing", "ac_repair", "deep_clean"],
+      "open_hour_utc": 0,
+      "close_hour_utc": 15
+    },
+    {
+      "store_id": "ST-SH-XH02",
+      "store_name": "徐汇漕河泾便民服务点",
+      "city_code": "SH",
+      "lat": 31.1765,
+      "lon": 121.4126,
+      "status": "open",
+      "max_service_radius_km": 10.5,
+      "max_eta_min": 48.0,
+      "service_categories": ["plumbing", "deep_clean"],
+      "open_hour_utc": 0,
+      "close_hour_utc": 15
+    }
+  ],
+  "technicians": [
+    {
+      "tech_id": "TECH-BJ-101",
+      "tech_name": "张建国",
+      "store_id": "ST-BJ-CY01",
+      "city_code": "BJ",
+      "lat": 39.9012,
+      "lon": 116.4581,
+      "skills": ["ac_repair", "appliance_clean"],
+      "rating_avg": 4.92,
+      "rating_count": 318,
+      "repeat_orders": 112,
+      "completed_orders": 290,
+      "base_cert_trust": 0.96
+    },
+    {
+      "tech_id": "TECH-BJ-102",
+      "tech_name": "李明辉",
+      "store_id": "ST-BJ-CY01",
+      "city_code": "BJ",
+      "lat": 39.9145,
+      "lon": 116.4690,
+      "skills": ["ac_repair", "plumbing"],
+      "rating_avg": 4.78,
+      "rating_count": 146,
+      "repeat_orders": 48,
+      "completed_orders": 140,
+      "base_cert_trust": 0.88
+    },
+    {
+      "tech_id": "TECH-BJ-103",
+      "tech_name": "王志强",
+      "store_id": "ST-BJ-CY02",
+      "city_code": "BJ",
+      "lat": 39.9788,
+      "lon": 116.4725,
+      "skills": ["ac_repair", "appliance_clean"],
+      "rating_avg": 4.86,
+      "rating_count": 205,
+      "repeat_orders": 84,
+      "completed_orders": 198,
+      "base_cert_trust": 0.91
+    },
+    {
+      "tech_id": "TECH-BJ-104",
+      "tech_name": "赵海峰",
+      "store_id": "ST-BJ-HD03",
+      "city_code": "BJ",
+      "lat": 39.9690,
+      "lon": 116.3420,
+      "skills": ["ac_repair", "plumbing"],
+      "rating_avg": 4.95,
+      "rating_count": 410,
+      "repeat_orders": 170,
+      "completed_orders": 395,
+      "base_cert_trust": 0.94
+    },
+    {
+      "tech_id": "TECH-BJ-105",
+      "tech_name": "周文博",
+      "store_id": "ST-BJ-FT04",
+      "city_code": "BJ",
+      "lat": 39.8520,
+      "lon": 116.3602,
+      "skills": ["ac_repair", "plumbing"],
+      "rating_avg": 4.65,
+      "rating_count": 52,
+      "repeat_orders": 11,
+      "completed_orders": 50,
+      "base_cert_trust": 0.80
+    },
+    {
+      "tech_id": "TECH-BJ-106",
+      "tech_name": "孙立伟",
+      "store_id": "ST-BJ-CY02",
+      "city_code": "BJ",
+      "lat": 39.9351,
+      "lon": 116.4524,
+      "skills": ["ac_repair"],
+      "rating_avg": 4.81,
+      "rating_count": 94,
+      "repeat_orders": 35,
+      "completed_orders": 92,
+      "base_cert_trust": 0.85
+    },
+    {
+      "tech_id": "TECH-SH-201",
+      "tech_name": "陈晓东",
+      "store_id": "ST-SH-PD01",
+      "city_code": "SH",
+      "lat": 31.2240,
+      "lon": 121.5190,
+      "skills": ["plumbing", "ac_repair"],
+      "rating_avg": 4.89,
+      "rating_count": 264,
+      "repeat_orders": 99,
+      "completed_orders": 255,
+      "base_cert_trust": 0.95
+    },
+    {
+      "tech_id": "TECH-SH-202",
+      "tech_name": "林嘉豪",
+      "store_id": "ST-SH-XH02",
+      "city_code": "SH",
+      "lat": 31.1892,
+      "lon": 121.4305,
+      "skills": ["plumbing", "deep_clean"],
+      "rating_avg": 4.74,
+      "rating_count": 120,
+      "repeat_orders": 42,
+      "completed_orders": 116,
+      "base_cert_trust": 0.87
+    }
+  ],
+  "shifts": [
+    {
+      "shift_id": "SHF-BJ-101-A",
+      "tech_id": "TECH-BJ-101",
+      "start_at": "2026-12-04T01:00:00Z",
+      "end_at": "2026-12-04T11:00:00Z",
+      "max_concurrent_jobs": 2,
+      "assigned_jobs": 0
+    },
+    {
+      "shift_id": "SHF-BJ-102-A",
+      "tech_id": "TECH-BJ-102",
+      "start_at": "2026-12-04T01:00:00Z",
+      "end_at": "2026-12-04T05:00:00Z",
+      "max_concurrent_jobs": 2,
+      "assigned_jobs": 0
+    },
+    {
+      "shift_id": "SHF-BJ-103-A",
+      "tech_id": "TECH-BJ-103",
+      "start_at": "2026-12-04T00:30:00Z",
+      "end_at": "2026-12-04T12:00:00Z",
+      "max_concurrent_jobs": 2,
+      "assigned_jobs": 1
+    },
+    {
+      "shift_id": "SHF-BJ-104-A",
+      "tech_id": "TECH-BJ-104",
+      "start_at": "2026-12-04T00:00:00Z",
+      "end_at": "2026-12-04T12:00:00Z",
+      "max_concurrent_jobs": 2,
+      "assigned_jobs": 0
+    },
+    {
+      "shift_id": "SHF-BJ-105-A",
+      "tech_id": "TECH-BJ-105",
+      "start_at": "2026-12-04T01:00:00Z",
+      "end_at": "2026-12-04T10:00:00Z",
+      "max_concurrent_jobs": 1,
+      "assigned_jobs": 0
+    },
+    {
+      "shift_id": "SHF-BJ-106-A",
+      "tech_id": "TECH-BJ-106",
+      "start_at": "2026-12-04T01:00:00Z",
+      "end_at": "2026-12-04T10:00:00Z",
+      "max_concurrent_jobs": 2,
+      "assigned_jobs": 0
+    },
+    {
+      "shift_id": "SHF-SH-201-A",
+      "tech_id": "TECH-SH-201",
+      "start_at": "2026-12-04T01:00:00Z",
+      "end_at": "2026-12-04T12:00:00Z",
+      "max_concurrent_jobs": 2,
+      "assigned_jobs": 0
+    },
+    {
+      "shift_id": "SHF-SH-202-A",
+      "tech_id": "TECH-SH-202",
+      "start_at": "2026-12-04T01:00:00Z",
+      "end_at": "2026-12-04T12:00:00Z",
+      "max_concurrent_jobs": 2,
+      "assigned_jobs": 0
+    }
+  ],
+  "blackouts": [
+    {
+      "blackout_id": "BLK-BJ-106-1",
+      "tech_id": "TECH-BJ-106",
+      "start_at": "2026-12-04T04:00:00Z",
+      "end_at": "2026-12-04T06:00:00Z",
+      "reason": "safe_driving_training"
+    }
+  ],
+  "certificates": [
+    {
+      "cert_id": "CERT-BJ-101-AC",
+      "tech_id": "TECH-BJ-101",
+      "category": "ac_repair",
+      "tier": "senior_hvac",
+      "status": "active",
+      "valid_from": "2025-01-01T00:00:00Z",
+      "valid_until": "2027-06-30T00:00:00Z"
+    },
+    {
+      "cert_id": "CERT-BJ-101-CL",
+      "tech_id": "TECH-BJ-101",
+      "category": "appliance_clean",
+      "tier": "standard_clean",
+      "status": "active",
+      "valid_from": "2025-01-01T00:00:00Z",
+      "valid_until": "2027-06-30T00:00:00Z"
+    },
+    {
+      "cert_id": "CERT-BJ-102-AC",
+      "tech_id": "TECH-BJ-102",
+      "category": "ac_repair",
+      "tier": "standard_hvac",
+      "status": "active",
+      "valid_from": "2025-03-01T00:00:00Z",
+      "valid_until": "2027-03-01T00:00:00Z"
+    },
+    {
+      "cert_id": "CERT-BJ-103-AC",
+      "tech_id": "TECH-BJ-103",
+      "category": "ac_repair",
+      "tier": "senior_hvac",
+      "status": "active",
+      "valid_from": "2025-06-01T00:00:00Z",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "cert_id": "CERT-BJ-104-AC",
+      "tech_id": "TECH-BJ-104",
+      "category": "ac_repair",
+      "tier": "senior_hvac",
+      "status": "active",
+      "valid_from": "2025-01-01T00:00:00Z",
+      "valid_until": "2027-12-31T00:00:00Z"
+    },
+    {
+      "cert_id": "CERT-BJ-105-AC",
+      "tech_id": "TECH-BJ-105",
+      "category": "ac_repair",
+      "tier": "junior_hvac",
+      "status": "active",
+      "valid_from": "2024-01-01T00:00:00Z",
+      "valid_until": "2026-11-30T00:00:00Z"
+    },
+    {
+      "cert_id": "CERT-BJ-106-AC",
+      "tech_id": "TECH-BJ-106",
+      "category": "ac_repair",
+      "tier": "standard_hvac",
+      "status": "active",
+      "valid_from": "2025-05-01T00:00:00Z",
+      "valid_until": "2027-05-01T00:00:00Z"
+    },
+    {
+      "cert_id": "CERT-SH-201-PL",
+      "tech_id": "TECH-SH-201",
+      "category": "plumbing",
+      "tier": "senior_plumbing",
+      "status": "active",
+      "valid_from": "2025-01-01T00:00:00Z",
+      "valid_until": "2027-12-31T00:00:00Z"
+    },
+    {
+      "cert_id": "CERT-SH-202-PL",
+      "tech_id": "TECH-SH-202",
+      "category": "plumbing",
+      "tier": "standard_plumbing",
+      "status": "active",
+      "valid_from": "2025-02-01T00:00:00Z",
+      "valid_until": "2027-02-01T00:00:00Z"
+    }
+  ],
+  "embargoes": [
+    {
+      "rule_id": "EMB-BJ-105-WARN",
+      "tech_id": "TECH-BJ-105",
+      "category": "ac_repair",
+      "level": "probation_cap",
+      "reason": "high_rework_rate_watch",
+      "effective_from": "2026-11-01T00:00:00Z",
+      "effective_until": "2027-01-01T00:00:00Z"
+    }
+  ]
+}

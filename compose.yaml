@@ -1,0 +1,16 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${PORT:-18209}:8000"
+    environment:
+      DISPATCH_DB_PATH: "/tmp/local_service_dispatch.sqlite3"
+      DISPATCH_CONFIG_PATH: "/app/configs/dispatch_sla.json"
+      DISPATCH_DATA_DIR: "/app/sample_data"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5

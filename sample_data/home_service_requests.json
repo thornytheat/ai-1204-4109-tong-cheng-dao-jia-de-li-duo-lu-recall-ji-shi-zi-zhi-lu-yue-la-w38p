@@ -1,0 +1,28 @@
+{
+  "requests": [
+    {
+      "request_id": "REQ-BJ-AC-001",
+      "city_code": "BJ",
+      "service_category": "ac_repair",
+      "customer_lat": 39.9135,
+      "customer_lon": 116.4622,
+      "appointment_at": "2026-12-04T04:30:00Z",
+      "duration_min": 60,
+      "surge_level": 0.4,
+      "top_k": 5,
+      "relevant_tech_ids": ["TECH-BJ-101", "TECH-BJ-103", "TECH-BJ-106"]
+    },
+    {
+      "request_id": "REQ-SH-PL-002",
+      "city_code": "SH",
+      "service_category": "plumbing",
+      "customer_lat": 31.2215,
+      "customer_lon": 121.5112,
+      "appointment_at": "2026-12-04T06:00:00Z",
+      "duration_min": 45,
+      "surge_level": 0.2,
+      "top_k": 5,
+      "relevant_tech_ids": ["TECH-SH-201", "TECH-SH-202"]
+    }
+  ]
+}
