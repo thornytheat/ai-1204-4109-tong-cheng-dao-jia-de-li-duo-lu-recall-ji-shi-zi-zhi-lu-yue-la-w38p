@@ -61,6 +61,21 @@ def score_bookable_candidates(
                 applied_embargo_level=(
                     None if row.get("applied_embargo_level") is None else str(row["applied_embargo_level"])
                 ),
+                person_id=(None if row.get("person_id") is None else str(row["person_id"])),
+                identity_alias_ids=tuple(str(item) for item in row.get("identity_alias_ids", ())),
+                canonical_alias_kind=(
+                    None
+                    if row.get("canonical_alias_kind") is None
+                    else str(row["canonical_alias_kind"])
+                ),
+                continued_shift_from=(
+                    None
+                    if row.get("continued_shift_from") is None
+                    else str(row["continued_shift_from"])
+                ),
+                cert_source_alias=(
+                    None if row.get("cert_source_alias") is None else str(row["cert_source_alias"])
+                ),
             )
         )
 
@@ -90,6 +105,11 @@ def score_bookable_candidates(
                 active_cert_id=item.active_cert_id,
                 matched_shift_id=item.matched_shift_id,
                 applied_embargo_level=item.applied_embargo_level,
+                person_id=item.person_id,
+                identity_alias_ids=item.identity_alias_ids,
+                canonical_alias_kind=item.canonical_alias_kind,
+                continued_shift_from=item.continued_shift_from,
+                cert_source_alias=item.cert_source_alias,
             )
         )
     return ranked

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Iterable
+from typing import Any, Iterable
 
 from local_service_dispatch.license_expiry_guard.service import LicenseExpiryGuardService
 from local_service_dispatch.radius_sla_filter.contracts import (
@@ -27,17 +27,20 @@ class RadiusSlaFilterService:
         stores: Iterable[StoreOperatingRule],
         roster_service: TechnicianRosterGateService | None = None,
         license_service: LicenseExpiryGuardService | None = None,
+        identity_service: Any | None = None,
     ) -> None:
         store_map = {store.store_id: store for store in stores}
         self._engine = PolicyFingerprintedCacheFilter(policy=policy, stores=store_map)
         self._roster_service = roster_service
         self._license_service = license_service
+        self._identity_service = identity_service
 
     def _resolve_upstream_checksums(
         self,
         roster_checksum: str | None = None,
         license_checksum: str | None = None,
-    ) -> tuple[str, str]:
+        identity_checksum: str | None = None,
+    ) -> tuple[str, str, str]:
         r_sum = roster_checksum
         if r_sum is None:
             r_sum = (
@@ -52,37 +55,46 @@ class RadiusSlaFilterService:
                 if self._license_service is not None
                 else "standalone-license"
             )
-        return r_sum, l_sum
+        i_sum = identity_checksum
+        if i_sum is None and self._identity_service is not None:
+            i_sum = self._identity_service.get_version_state().identity_checksum
+        return r_sum, l_sum, i_sum or "identity-unbound"
 
     def update_policy(self, policy: SlaPolicyConfig) -> str:
         """热更新 SLA 参数并返回新复合策略指纹。"""
         self._engine.update_policy(policy)
-        r_sum, l_sum = self._resolve_upstream_checksums()
-        return self._engine.current_fingerprint(r_sum, l_sum)
+        r_sum, l_sum, i_sum = self._resolve_upstream_checksums()
+        return self._engine.current_fingerprint(r_sum, l_sum, i_sum)
 
     def update_store(self, store: StoreOperatingRule) -> str:
         """热更新门店停业/营业规则并返回新复合策略指纹。"""
         self._engine.update_store(store)
-        r_sum, l_sum = self._resolve_upstream_checksums()
-        return self._engine.current_fingerprint(r_sum, l_sum)
+        r_sum, l_sum, i_sum = self._resolve_upstream_checksums()
+        return self._engine.current_fingerprint(r_sum, l_sum, i_sum)
 
     def get_active_fingerprint(
         self,
         roster_checksum: str | None = None,
         license_checksum: str | None = None,
+        identity_checksum: str | None = None,
     ) -> str:
         """计算当前策略 + 门店 + 上游状态复合指纹。"""
-        r_sum, l_sum = self._resolve_upstream_checksums(roster_checksum, license_checksum)
-        return self._engine.current_fingerprint(r_sum, l_sum)
+        r_sum, l_sum, i_sum = self._resolve_upstream_checksums(
+            roster_checksum, license_checksum, identity_checksum
+        )
+        return self._engine.current_fingerprint(r_sum, l_sum, i_sum)
 
     def get_cache_telemetry(
         self,
         roster_checksum: str | None = None,
         license_checksum: str | None = None,
+        identity_checksum: str | None = None,
     ) -> CacheTelemetry:
         """读取缓存命中率与指纹失效遥测。"""
-        r_sum, l_sum = self._resolve_upstream_checksums(roster_checksum, license_checksum)
-        return self._engine.telemetry(r_sum, l_sum)
+        r_sum, l_sum, i_sum = self._resolve_upstream_checksums(
+            roster_checksum, license_checksum, identity_checksum
+        )
+        return self._engine.telemetry(r_sum, l_sum, i_sum)
 
     def filter_candidates(
         self,
@@ -92,9 +104,12 @@ class RadiusSlaFilterService:
         surge_level: float = 0.0,
         roster_checksum: str | None = None,
         license_checksum: str | None = None,
+        identity_checksum: str | None = None,
     ) -> RadiusFilterSummary:
         """批量执行门店营业、动态半径与通勤 ETA 资格判定。"""
-        r_sum, l_sum = self._resolve_upstream_checksums(roster_checksum, license_checksum)
+        r_sum, l_sum, i_sum = self._resolve_upstream_checksums(
+            roster_checksum, license_checksum, identity_checksum
+        )
         decisions: dict[str, RadiusEligibilityDecision] = {}
         for tech_id, store_id, distance_km in candidates:
             decisions[tech_id] = self._engine.evaluate_candidate(
@@ -106,8 +121,9 @@ class RadiusSlaFilterService:
                 surge_level=surge_level,
                 roster_checksum=r_sum,
                 license_checksum=l_sum,
+                identity_checksum=i_sum,
             )
-        telemetry = self._engine.telemetry(r_sum, l_sum)
+        telemetry = self._engine.telemetry(r_sum, l_sum, i_sum)
         return RadiusFilterSummary(
             policy_fingerprint=telemetry.active_fingerprint,
             decisions=decisions,

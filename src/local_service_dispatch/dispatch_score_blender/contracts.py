@@ -48,6 +48,7 @@ class DispatchRecallRequest:
     surge_level: float = 0.0
     top_k: int = 5
     relevant_tech_ids: tuple[str, ...] = field(default_factory=tuple)
+    idempotency_key: str = ""
 
     @classmethod
     def from_dict(cls, raw: dict[str, Any]) -> DispatchRecallRequest:
@@ -62,6 +63,7 @@ class DispatchRecallRequest:
             surge_level=float(raw.get("surge_level", 0.0)),
             top_k=int(raw.get("top_k", 5)),
             relevant_tech_ids=tuple(str(item) for item in raw.get("relevant_tech_ids", ())),
+            idempotency_key=str(raw.get("idempotency_key", "") or ""),
         )
 
 
@@ -83,11 +85,22 @@ class BookableDispatchCandidate:
     active_cert_id: str
     matched_shift_id: str
     applied_embargo_level: str | None = None
+    # M8 身份归并谱系：person_id 为稳定身份，identity_alias_ids 记录被合一的全部别名。
+    person_id: str | None = None
+    identity_alias_ids: tuple[str, ...] = field(default_factory=tuple)
+    canonical_alias_kind: str | None = None
+    continued_shift_from: str | None = None
+    cert_source_alias: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "rank": self.rank,
             "tech_id": self.tech_id,
+            "person_id": self.person_id or self.tech_id,
+            "identity_alias_ids": list(self.identity_alias_ids) or [self.tech_id],
+            "canonical_alias_kind": self.canonical_alias_kind,
+            "continued_shift_from": self.continued_shift_from,
+            "cert_source_alias": self.cert_source_alias,
             "tech_name": self.tech_name,
             "store_id": self.store_id,
             "distance_km": round(self.distance_km, 4),
@@ -143,6 +156,7 @@ class DispatchRecallResult:
     quality_metrics: DispatchQualityMetrics
     versions: dict[str, Any]
     cache_telemetry: dict[str, Any]
+    identity_resolution: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -160,4 +174,5 @@ class DispatchRecallResult:
             "quality_metrics": self.quality_metrics.to_dict(),
             "versions": dict(self.versions),
             "cache_telemetry": dict(self.cache_telemetry),
+            "identity_resolution": dict(self.identity_resolution),
         }

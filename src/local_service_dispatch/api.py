@@ -19,6 +19,9 @@ from local_service_dispatch.dispatch_score_blender.service import (
     build_dispatch_gateway,
 )
 from local_service_dispatch.license_expiry_guard.contracts import EmbargoRule
+from local_service_dispatch.technician_identity_resolution.contracts import (
+    INVALIDATION_MANUAL,
+)
 from local_service_dispatch.technician_roster_gate.contracts import (
     BlackoutPeriod,
     ShiftSlot,
@@ -28,8 +31,27 @@ ROUTE_CATALOG: tuple[dict[str, str], ...] = (
     {"method": "GET", "path": "/healthz", "summary": "服务健康检查与版本状态"},
     {"method": "GET", "path": "/routes", "summary": "列举全部公开诊断与业务接口路由"},
     {"method": "POST", "path": "/api/recall", "summary": "执行同城到家服务多路召回与履约资质拦截"},
+    {
+        "method": "POST",
+        "path": "/api/appointment/deliverable",
+        "summary": "预约交付可约清单幂等入口（身份别名合一 + 范围裁决 + 重试不新增台账）",
+    },
+    {"method": "POST", "path": "/api/deliverable", "summary": "/api/appointment/deliverable 的简短路由别名"},
     {"method": "POST", "path": "/api/license/revoke", "summary": "写入高优资质禁派/吊销规则并触发缓存失效"},
     {"method": "POST", "path": "/api/roster/update", "summary": "更新技师班次或添加临时履约封禁窗口"},
+    {"method": "POST", "path": "/api/identity/aliases", "summary": "登记旧店/新店/迁移前工号到稳定身份的别名事实"},
+    {
+        "method": "POST",
+        "path": "/api/identity/affiliation/update",
+        "summary": "上游门店归属更新并同时失效该人全部未履约画像",
+    },
+    {
+        "method": "POST",
+        "path": "/api/fulfillment/invalidate",
+        "summary": "迟到禁派/人工风控：跨别名封禁并同时失效该人未履约画像",
+    },
+    {"method": "GET", "path": "/api/identity/persons", "summary": "查询稳定身份、别名归属与活跃未履约画像数"},
+    {"method": "GET", "path": "/api/fulfillment/profiles", "summary": "查询未履约画像快照及失效状态"},
     {"method": "GET", "path": "/api/ledger", "summary": "查询预约漏斗折损归因账本与统计分布"},
 )
 
@@ -51,12 +73,14 @@ def route_http(
         if verb == "GET" and path == "/healthz":
             roster_state = gateway.roster_service.get_version_state()
             license_state = gateway.license_service.get_version_state()
+            identity_state = gateway.identity_service.get_version_state()
             return HTTPStatus.OK.value, {
                 "status": "ok",
                 "service": "local_service_dispatch",
                 "version": __version__,
                 "roster_version": roster_state.roster_version,
                 "license_version": license_state.license_version,
+                "identity_version": identity_state.identity_version,
                 "policy_fingerprint": gateway.radius_service.get_active_fingerprint(),
             }
 
@@ -68,8 +92,69 @@ def route_http(
 
         if verb == "POST" and path == "/api/recall":
             req = DispatchRecallRequest.from_dict(payload)
-            result = gateway.execute_recall(req)
+            if req.idempotency_key:
+                result = gateway.execute_deliverable_recall(req, idempotency_key=req.idempotency_key)
+            else:
+                result = gateway.execute_recall(req)
             return HTTPStatus.OK.value, result.to_dict()
+
+        if verb == "POST" and path == "/api/appointment/deliverable":
+            req = DispatchRecallRequest.from_dict(payload)
+            key = payload.get("idempotency_key") or req.idempotency_key or None
+            result = gateway.execute_deliverable_recall(req, idempotency_key=key)
+            return HTTPStatus.OK.value, result.to_dict()
+
+        if verb == "POST" and path == "/api/deliverable":
+            # 简短路由别名，行为与 /api/appointment/deliverable 完全一致。
+            req = DispatchRecallRequest.from_dict(payload)
+            key = payload.get("idempotency_key") or req.idempotency_key or None
+            result = gateway.execute_deliverable_recall(req, idempotency_key=key)
+            return HTTPStatus.OK.value, result.to_dict()
+
+        if verb == "POST" and path == "/api/identity/aliases":
+            return HTTPStatus.OK.value, gateway.register_identity_aliases(payload)
+
+        if verb == "POST" and path == "/api/identity/affiliation/update":
+            return HTTPStatus.OK.value, gateway.apply_store_affiliation_update(payload)
+
+        if verb == "POST" and path == "/api/fulfillment/invalidate":
+            result = gateway.apply_fulfillment_invalidation(
+                person_id=payload.get("person_id"),
+                tech_id=payload.get("tech_id"),
+                event_kind=str(payload.get("event_kind", INVALIDATION_MANUAL)),
+                reason=str(payload.get("reason", "fulfillment_invalidation")),
+                source_ref=str(payload.get("source_ref", "")),
+                event_id=payload.get("event_id"),
+                start_at=payload.get("start_at"),
+                end_at=payload.get("end_at"),
+                blackout_reason=payload.get("blackout_reason"),
+                write_roster_blackout=(
+                    None
+                    if payload.get("write_roster_blackout") is None
+                    else bool(payload.get("write_roster_blackout"))
+                ),
+            )
+            return HTTPStatus.OK.value, result
+
+        if verb == "GET" and path == "/api/identity/persons":
+            state = gateway.identity_service.get_version_state()
+            return HTTPStatus.OK.value, {
+                "state": state.to_dict(),
+                "persons": gateway.identity_service.list_person_summaries(),
+            }
+
+        if verb == "GET" and path == "/api/fulfillment/profiles":
+            person_id = query.get("person_id", [None])[0]
+            status = query.get("status", [None])[0]
+            request_id = query.get("request_id", [None])[0]
+            limit = int(query.get("limit", ["100"])[0])
+            profiles = gateway.identity_service.list_profiles(
+                person_id=person_id, status=status, request_id=request_id, limit=limit
+            )
+            return HTTPStatus.OK.value, {
+                "count": len(profiles),
+                "profiles": [item.to_dict() for item in profiles],
+            }
 
         if verb == "POST" and path == "/api/license/revoke":
             rule = EmbargoRule.from_dict(payload)

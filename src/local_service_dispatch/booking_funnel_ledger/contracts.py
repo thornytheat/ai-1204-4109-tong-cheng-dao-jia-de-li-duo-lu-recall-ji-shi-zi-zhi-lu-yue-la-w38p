@@ -8,13 +8,15 @@ from typing import Any
 
 @dataclass(frozen=True)
 class VersionChecksumBundle:
-    """跨至少三个业务模块的实时版本校验和快照（排班、资质、策略指纹）。"""
+    """跨至少三个业务模块的实时版本校验和快照（排班、资质、策略指纹、身份）。"""
 
     roster_version: int
     roster_checksum: str
     license_version: int
     license_checksum: str
     policy_fingerprint: str
+    identity_version: int = 0
+    identity_checksum: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -23,6 +25,8 @@ class VersionChecksumBundle:
             "license_version": self.license_version,
             "license_checksum": self.license_checksum,
             "policy_fingerprint": self.policy_fingerprint,
+            "identity_version": self.identity_version,
+            "identity_checksum": self.identity_checksum,
         }
 
 

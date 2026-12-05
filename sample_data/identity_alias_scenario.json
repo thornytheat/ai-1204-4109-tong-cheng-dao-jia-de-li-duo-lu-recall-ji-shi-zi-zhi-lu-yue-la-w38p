@@ -1,0 +1,54 @@
+{
+  "scenario_name": "identity_alias_dedup_scope_invalidation_and_idempotent_retry",
+  "description": "同一技师三别名合一可约清单 -> 同键重试不新增候选与台账 -> 迟到禁派跨别名失效未履约画像 -> 上游门店归属更新再次批量失效。",
+  "request": {
+    "request_id": "REQ-ID-ALIAS-001",
+    "city_code": "BJ",
+    "service_category": "ac_repair",
+    "customer_lat": 39.905,
+    "customer_lon": 116.46,
+    "appointment_at": "2026-12-04T04:30:00Z",
+    "duration_min": 60,
+    "surge_level": 0.2,
+    "top_k": 5,
+    "relevant_tech_ids": ["TECH-ID-OLD-01", "TECH-ID-NEW-02", "EMP-ID-MIG-0086"]
+  },
+  "idempotency_key": "IDEM-SCENARIO-ALIAS-001",
+  "late_dispatch_ban": {
+    "event_id": "IDV-LATE-CHEN-001",
+    "person_id": "P-CHEN-LIQUN",
+    "event_kind": "late_dispatch_ban",
+    "reason": "late_arrival_violation",
+    "source_ref": "ORDER-DELIVERY-LATE-20261204",
+    "start_at": "2026-12-04T04:00:00Z",
+    "end_at": "2026-12-04T06:00:00Z",
+    "blackout_reason": "late_dispatch_ban:late_arrival_violation"
+  },
+  "second_request": {
+    "request_id": "REQ-ID-ALIAS-002",
+    "city_code": "BJ",
+    "service_category": "ac_repair",
+    "customer_lat": 39.905,
+    "customer_lon": 116.46,
+    "appointment_at": "2026-12-04T09:00:00Z",
+    "duration_min": 60,
+    "surge_level": 0.1,
+    "top_k": 5,
+    "relevant_tech_ids": ["TECH-ID-NEW-02"]
+  },
+  "second_idempotency_key": "IDEM-SCENARIO-ALIAS-002",
+  "affiliation_update": {
+    "event_id": "IDV-AFFIL-CHEN-002",
+    "person_id": "P-CHEN-LIQUN",
+    "alias_id": "TECH-ID-NEW-02",
+    "alias_kind": "new_store",
+    "store_id": "ST-BJ-NEW-88",
+    "display_name": "陈立群",
+    "valid_from": "2026-11-15T00:00:00Z",
+    "valid_until": "2099-12-31T23:59:59Z",
+    "status": "active",
+    "arbitration_priority": 100,
+    "reason": "upstream_store_affiliation_sync",
+    "source_ref": "UPSTREAM-HR-STORE-SYNC-20261205"
+  }
+}

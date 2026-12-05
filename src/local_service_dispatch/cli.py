@@ -149,6 +149,147 @@ def run_degraded_scenario(
     }
 
 
+def run_identity_scenario(
+    gateway: DispatchScoreBlenderService,
+    data_dir: Path,
+) -> dict[str, Any]:
+    """运行 M8 身份别名归并场景：三别名合一、幂等重试、迟到禁派与归属更新联动失效。"""
+    scenario = load_json_file(data_dir / "identity_alias_scenario.json")
+
+    req1 = DispatchRecallRequest.from_dict(scenario["request"])
+    key1 = str(scenario["idempotency_key"])
+
+    first = gateway.execute_deliverable_recall(req1, idempotency_key=key1)
+    first_dict = first.to_dict()
+    first_run_id = first.run_id
+
+    replay = gateway.execute_deliverable_recall(req1, idempotency_key=key1)
+    replay_dict = replay.to_dict()
+
+    req1_runs_after_retry = [
+        run
+        for run in gateway.ledger_service.list_recent_runs(limit=200)
+        if run.request_id == req1.request_id
+    ]
+    retry_ledger_count = len(req1_runs_after_retry)
+
+    candidates = list(first_dict.get("bookable_candidates", ()))
+    chen_rows = [c for c in candidates if c.get("person_id") == "P-CHEN-LIQUN"]
+    chen_tech_ids = [str(c.get("tech_id")) for c in chen_rows]
+    drops = list(first_dict.get("dropped_candidates", ()))
+    drop_reasons = [str(d.get("reason", "")) for d in drops]
+    legacy_drop = next(
+        (
+            d
+            for d in drops
+            if d.get("tech_id") == "EMP-ID-MIG-0086" and d.get("reason") == "certificate_expired"
+        ),
+        None,
+    )
+    old_duplicate_drop = any(
+        reason.startswith("duplicate_identity_alias:old_store") for reason in drop_reasons
+    )
+
+    active_chen_before_ban = gateway.identity_service.list_profiles(
+        person_id="P-CHEN-LIQUN", status="active"
+    )
+
+    ban = gateway.apply_fulfillment_invalidation(
+        person_id=scenario["late_dispatch_ban"]["person_id"],
+        event_id=scenario["late_dispatch_ban"].get("event_id"),
+        event_kind=scenario["late_dispatch_ban"].get("event_kind", "late_dispatch_ban"),
+        reason=scenario["late_dispatch_ban"].get("reason", "late_dispatch_ban"),
+        source_ref=scenario["late_dispatch_ban"].get("source_ref", ""),
+        start_at=scenario["late_dispatch_ban"].get("start_at"),
+        end_at=scenario["late_dispatch_ban"].get("end_at"),
+        blackout_reason=scenario["late_dispatch_ban"].get("blackout_reason"),
+    )
+    active_chen_after_ban = gateway.identity_service.list_profiles(
+        person_id="P-CHEN-LIQUN", status="active"
+    )
+
+    after_ban = gateway.execute_recall(req1)
+    after_ban_ids = [c.tech_id for c in after_ban.bookable_candidates]
+
+    req2 = DispatchRecallRequest.from_dict(scenario["second_request"])
+    key2 = str(scenario["second_idempotency_key"])
+    second = gateway.execute_deliverable_recall(req2, idempotency_key=key2)
+    second_dict = second.to_dict()
+    chen_second = [
+        c for c in second_dict.get("bookable_candidates", ()) if c.get("person_id") == "P-CHEN-LIQUN"
+    ]
+    active_chen_before_affil = gateway.identity_service.list_profiles(
+        person_id="P-CHEN-LIQUN", status="active"
+    )
+
+    affiliation = gateway.apply_store_affiliation_update(scenario["affiliation_update"])
+    active_chen_after_affil = gateway.identity_service.list_profiles(
+        person_id="P-CHEN-LIQUN", status="active"
+    )
+
+    canonical_chen = chen_rows[0] if chen_rows else {}
+    checks = {
+        "same_person_kept_single_occupancy": len(chen_rows) == 1 and chen_tech_ids == ["TECH-ID-NEW-02"],
+        "canonical_uses_latest_new_store": canonical_chen.get("store_id") == "ST-BJ-NEW-88",
+        "canonical_uses_in_scope_new_cert": canonical_chen.get("active_cert_id") == "CERT-ID-NEW-AC",
+        "canonical_uses_current_shift": canonical_chen.get("matched_shift_id") == "SHF-ID-NEW-A",
+        "old_store_alias_recorded_as_duplicate": old_duplicate_drop,
+        "legacy_expired_cert_not_released": legacy_drop is not None,
+        "control_technician_not_merged": any(c.get("tech_id") == "TECH-BJ-CTRL-301" for c in candidates),
+        "retry_returns_same_run": replay_dict.get("idempotent_replay") is True
+        and replay_dict.get("run_id") == first_run_id,
+        "retry_adds_no_ledger_run": retry_ledger_count == 1,
+        "late_ban_invalidates_unfulfilled_profile": (
+            ban["invalidation"]["invalidated_profile_count"] >= 1
+            and len(active_chen_after_ban) == 0
+            and len(active_chen_before_ban) >= 1
+        ),
+        "late_ban_blackouts_all_aliases_and_blocks_rerecall": all(
+            alias_id not in after_ban_ids
+            for alias_id in ("TECH-ID-OLD-01", "TECH-ID-NEW-02", "EMP-ID-MIG-0086")
+        ),
+        "control_survives_late_ban": "TECH-BJ-CTRL-301" in after_ban_ids,
+        "second_request_person_bookable_before_affiliation_update": len(chen_second) == 1,
+        "affiliation_update_invalidates_pending_profile": (
+            affiliation["invalidation"]["invalidated_profile_count"] >= 1
+            and len(active_chen_after_affil) == 0
+            and len(active_chen_before_affil) >= 1
+        ),
+    }
+
+    return {
+        "scenario": "identity_alias_resolution_and_idempotent_delivery",
+        "all_checks_passed": all(checks.values()),
+        "checks": checks,
+        "phase1_first_deliverable": first_dict,
+        "phase1_replay": {
+            "run_id": replay_dict.get("run_id"),
+            "idempotent_replay": replay_dict.get("idempotent_replay"),
+            "bookable_count": replay_dict.get("bookable_count"),
+        },
+        "ledger_run_count_for_request_001_after_retry": retry_ledger_count,
+        "late_dispatch_ban": ban,
+        "after_late_ban_recall": {
+            "run_id": after_ban.run_id,
+            "bookable_candidate_ids": after_ban_ids,
+            "bookable_count": len(after_ban.bookable_candidates),
+            "cache_telemetry": after_ban.cache_telemetry,
+            "dropped_candidates": list(after_ban.dropped_candidates),
+        },
+        "phase3_second_deliverable": second_dict,
+        "affiliation_update": affiliation,
+        "profile_audit": {
+            "active_chen_after_phase1": [p.profile_id for p in active_chen_before_ban],
+            "active_chen_after_late_ban": [p.profile_id for p in active_chen_after_ban],
+            "active_chen_after_second_delivery": [p.profile_id for p in active_chen_before_affil],
+            "active_chen_after_affiliation_update": [
+                p.profile_id for p in active_chen_after_affil
+            ],
+        },
+        "ledger_attribution": gateway.ledger_service.summarize_attribution().to_dict(),
+    }
+
+
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="local_service_dispatch.cli",
@@ -161,6 +302,10 @@ def build_arg_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
     subparsers.add_parser("demo", help="执行标准到家派单召回及资质吊销/封禁联动演示")
     subparsers.add_parser("degraded", help="执行 OOD/班次边界/证书重叠/零可预约降级演示")
+    subparsers.add_parser(
+        "identity-demo",
+        help="执行三别名身份合一、幂等重试、迟到禁派与门店归属更新联动失效演示",
+    )
 
     p_recall = subparsers.add_parser("recall", help="按坐标与预约时段执行单次派单召回")
     p_recall.add_argument("--request-id", default="REQ-CLI-001")
@@ -203,7 +348,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_arg_parser()
     args = parser.parse_args(argv)
     config_path, data_dir = resolve_project_paths(args.config, args.data_dir)
-    fleet_path = data_dir / "technician_fleet.json"
+    fleet_name = (
+        "identity_alias_fleet.json" if args.command == "identity-demo" else "technician_fleet.json"
+    )
+    fleet_path = data_dir / fleet_name
 
     gateway, storage = build_dispatch_gateway(
         db_path=args.db_path,
@@ -216,6 +364,8 @@ def main(argv: list[str] | None = None) -> int:
             payload = run_demo_scenario(gateway, data_dir)
         elif args.command == "degraded":
             payload = run_degraded_scenario(gateway, data_dir)
+        elif args.command == "identity-demo":
+            payload = run_identity_scenario(gateway, data_dir)
         elif args.command == "recall":
             req = DispatchRecallRequest(
                 request_id=args.request_id,

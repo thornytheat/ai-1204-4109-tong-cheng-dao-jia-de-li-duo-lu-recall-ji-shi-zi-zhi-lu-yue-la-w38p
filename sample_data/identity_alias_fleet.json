@@ -1,0 +1,215 @@
+{
+  "scenario_name": "same_technician_old_store_new_store_legacy_employee_id_alias_resolution",
+  "description": "同一技师陈立群以旧店工号 TECH-ID-OLD-01、新店工号 TECH-ID-NEW-02 与迁移前工号 EMP-ID-MIG-0086 各出现一次；身份层必须合一为单次可履约占用，并按归属生效范围裁决班次与资质。",
+  "stores": [
+    {
+      "store_id": "ST-BJ-OLD-77",
+      "store_name": "朝阳门旧家电站（技师迁移前归属）",
+      "city_code": "BJ",
+      "lat": 39.9120,
+      "lon": 116.4550,
+      "status": "open",
+      "max_service_radius_km": 12.0,
+      "max_eta_min": 50.0,
+      "service_categories": ["ac_repair", "appliance_clean"],
+      "open_hour_utc": 0,
+      "close_hour_utc": 15
+    },
+    {
+      "store_id": "ST-BJ-NEW-88",
+      "store_name": "劲松新服务中心（迁移后当前归属）",
+      "city_code": "BJ",
+      "lat": 39.9020,
+      "lon": 116.4650,
+      "status": "open",
+      "max_service_radius_km": 12.0,
+      "max_eta_min": 50.0,
+      "service_categories": ["ac_repair", "appliance_clean"],
+      "open_hour_utc": 0,
+      "close_hour_utc": 15
+    },
+    {
+      "store_id": "ST-BJ-CTRL-99",
+      "store_name": "双井对照服务网点",
+      "city_code": "BJ",
+      "lat": 39.9080,
+      "lon": 116.4500,
+      "status": "open",
+      "max_service_radius_km": 12.0,
+      "max_eta_min": 50.0,
+      "service_categories": ["ac_repair"],
+      "open_hour_utc": 0,
+      "close_hour_utc": 15
+    }
+  ],
+  "technicians": [
+    {
+      "tech_id": "TECH-ID-OLD-01",
+      "tech_name": "陈立群",
+      "store_id": "ST-BJ-OLD-77",
+      "city_code": "BJ",
+      "lat": 39.9110,
+      "lon": 116.4560,
+      "skills": ["ac_repair", "appliance_clean"],
+      "rating_avg": 4.88,
+      "rating_count": 260,
+      "repeat_orders": 96,
+      "completed_orders": 240,
+      "base_cert_trust": 0.9
+    },
+    {
+      "tech_id": "TECH-ID-NEW-02",
+      "tech_name": "陈立群",
+      "store_id": "ST-BJ-NEW-88",
+      "city_code": "BJ",
+      "lat": 39.9025,
+      "lon": 116.4645,
+      "skills": ["ac_repair", "appliance_clean"],
+      "rating_avg": 4.9,
+      "rating_count": 260,
+      "repeat_orders": 96,
+      "completed_orders": 240,
+      "base_cert_trust": 0.93
+    },
+    {
+      "tech_id": "EMP-ID-MIG-0086",
+      "tech_name": "陈立群",
+      "store_id": "ST-BJ-OLD-77",
+      "city_code": "BJ",
+      "lat": 39.9100,
+      "lon": 116.4570,
+      "skills": ["ac_repair"],
+      "rating_avg": 4.85,
+      "rating_count": 258,
+      "repeat_orders": 94,
+      "completed_orders": 238,
+      "base_cert_trust": 0.89
+    },
+    {
+      "tech_id": "TECH-BJ-CTRL-301",
+      "tech_name": "周凯",
+      "store_id": "ST-BJ-CTRL-99",
+      "city_code": "BJ",
+      "lat": 39.9085,
+      "lon": 116.4510,
+      "skills": ["ac_repair"],
+      "rating_avg": 4.72,
+      "rating_count": 88,
+      "repeat_orders": 30,
+      "completed_orders": 80,
+      "base_cert_trust": 0.86
+    }
+  ],
+  "identity_aliases": [
+    {
+      "alias_id": "TECH-ID-OLD-01",
+      "person_id": "P-CHEN-LIQUN",
+      "alias_kind": "old_store",
+      "store_id": "ST-BJ-OLD-77",
+      "display_name": "陈立群",
+      "valid_from": "2023-01-01T00:00:00Z",
+      "valid_until": "2026-09-30T23:59:59Z",
+      "status": "superseded",
+      "arbitration_priority": 20,
+      "updated_at": "2026-10-01T00:00:00Z"
+    },
+    {
+      "alias_id": "EMP-ID-MIG-0086",
+      "person_id": "P-CHEN-LIQUN",
+      "alias_kind": "legacy_employee_id",
+      "store_id": "ST-BJ-OLD-77",
+      "display_name": "陈立群",
+      "valid_from": "2020-06-01T00:00:00Z",
+      "valid_until": "2026-11-15T00:00:00Z",
+      "status": "retired",
+      "arbitration_priority": 10,
+      "updated_at": "2026-11-15T00:00:00Z"
+    },
+    {
+      "alias_id": "TECH-ID-NEW-02",
+      "person_id": "P-CHEN-LIQUN",
+      "alias_kind": "new_store",
+      "store_id": "ST-BJ-NEW-88",
+      "display_name": "陈立群",
+      "valid_from": "2026-11-15T00:00:00Z",
+      "valid_until": "2099-12-31T23:59:59Z",
+      "status": "active",
+      "arbitration_priority": 100,
+      "updated_at": "2026-11-15T00:00:00Z"
+    }
+  ],
+  "shifts": [
+    {
+      "shift_id": "SHF-ID-OLD-A",
+      "tech_id": "TECH-ID-OLD-01",
+      "start_at": "2026-12-04T01:00:00Z",
+      "end_at": "2026-12-04T11:00:00Z",
+      "max_concurrent_jobs": 2,
+      "assigned_jobs": 0
+    },
+    {
+      "shift_id": "SHF-ID-LEG-A",
+      "tech_id": "EMP-ID-MIG-0086",
+      "start_at": "2026-12-04T00:30:00Z",
+      "end_at": "2026-12-04T12:00:00Z",
+      "max_concurrent_jobs": 2,
+      "assigned_jobs": 1
+    },
+    {
+      "shift_id": "SHF-ID-NEW-A",
+      "tech_id": "TECH-ID-NEW-02",
+      "start_at": "2026-12-04T01:00:00Z",
+      "end_at": "2026-12-04T12:00:00Z",
+      "max_concurrent_jobs": 2,
+      "assigned_jobs": 0
+    },
+    {
+      "shift_id": "SHF-CTRL-301-A",
+      "tech_id": "TECH-BJ-CTRL-301",
+      "start_at": "2026-12-04T01:00:00Z",
+      "end_at": "2026-12-04T11:00:00Z",
+      "max_concurrent_jobs": 2,
+      "assigned_jobs": 0
+    }
+  ],
+  "blackouts": [],
+  "certificates": [
+    {
+      "cert_id": "CERT-ID-OLD-AC",
+      "tech_id": "TECH-ID-OLD-01",
+      "category": "ac_repair",
+      "tier": "senior_hvac",
+      "status": "active",
+      "valid_from": "2025-01-01T00:00:00Z",
+      "valid_until": "2027-06-30T00:00:00Z"
+    },
+    {
+      "cert_id": "CERT-ID-LEG-AC-EXPIRED",
+      "tech_id": "EMP-ID-MIG-0086",
+      "category": "ac_repair",
+      "tier": "standard_hvac",
+      "status": "active",
+      "valid_from": "2024-01-01T00:00:00Z",
+      "valid_until": "2026-10-01T00:00:00Z"
+    },
+    {
+      "cert_id": "CERT-ID-NEW-AC",
+      "tech_id": "TECH-ID-NEW-02",
+      "category": "ac_repair",
+      "tier": "senior_hvac",
+      "status": "active",
+      "valid_from": "2026-11-01T00:00:00Z",
+      "valid_until": "2028-11-01T00:00:00Z"
+    },
+    {
+      "cert_id": "CERT-CTRL-301-AC",
+      "tech_id": "TECH-BJ-CTRL-301",
+      "category": "ac_repair",
+      "tier": "standard_hvac",
+      "status": "active",
+      "valid_from": "2025-06-01T00:00:00Z",
+      "valid_until": "2027-06-01T00:00:00Z"
+    }
+  ],
+  "embargoes": []
+}

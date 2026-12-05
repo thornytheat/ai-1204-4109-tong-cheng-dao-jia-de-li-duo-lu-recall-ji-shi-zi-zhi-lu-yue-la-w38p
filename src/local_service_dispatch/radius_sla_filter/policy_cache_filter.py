@@ -47,10 +47,13 @@ def build_composite_policy_fingerprint(
     stores: dict[str, StoreOperatingRule],
     roster_checksum: str,
     license_checksum: str,
+    identity_checksum: str | None = None,
 ) -> str:
-    """TRAP-54: 构造覆盖 SLA 策略、门店停业状态、排班校验和与资质校验和的复合指纹。
+    """TRAP-54: 构造覆盖 SLA 策略、门店停业状态、排班校验和、资质校验和与
+    身份别名归属校验和的复合指纹。
 
-    任何上游策略修改、门店停业切换、技师封禁或资质吊销都会改变指纹，确保缓存强制失效。
+    任何上游策略修改、门店停业切换、技师封禁、资质吊销或身份归属更新都会改变
+    指纹，确保缓存强制失效。
     """
     store_payload = [stores[sid].to_dict() for sid in sorted(stores)]
     return compute_digest(
@@ -59,6 +62,7 @@ def build_composite_policy_fingerprint(
             "stores": store_payload,
             "roster_checksum": roster_checksum,
             "license_checksum": license_checksum,
+            "identity_checksum": identity_checksum or "identity-unbound",
         },
         length=20,
     )
@@ -91,7 +95,12 @@ class PolicyFingerprintedCacheFilter:
         with self._lock:
             self._stores[store.store_id] = store
 
-    def current_fingerprint(self, roster_checksum: str, license_checksum: str) -> str:
+    def current_fingerprint(
+        self,
+        roster_checksum: str,
+        license_checksum: str,
+        identity_checksum: str | None = None,
+    ) -> str:
         """计算当前全链路策略与上下游状态的复合指纹。"""
         with self._lock:
             return build_composite_policy_fingerprint(
@@ -99,6 +108,7 @@ class PolicyFingerprintedCacheFilter:
                 stores=self._stores,
                 roster_checksum=roster_checksum,
                 license_checksum=license_checksum,
+                identity_checksum=identity_checksum,
             )
 
     def _sync_cache_epoch(self, fingerprint: str) -> None:
@@ -118,6 +128,7 @@ class PolicyFingerprintedCacheFilter:
         surge_level: float,
         roster_checksum: str,
         license_checksum: str,
+        identity_checksum: str | None = None,
     ) -> RadiusEligibilityDecision:
         """执行门店营业、半径收缩与通勤 SLA 过滤，并使用策略指纹保护缓存一致性。"""
         appt_dt = parse_utc_iso(appointment_at)
@@ -131,6 +142,7 @@ class PolicyFingerprintedCacheFilter:
                 stores=self._stores,
                 roster_checksum=roster_checksum,
                 license_checksum=license_checksum,
+                identity_checksum=identity_checksum,
             )
             self._sync_cache_epoch(fingerprint)
             cache_key = (
@@ -239,7 +251,12 @@ class PolicyFingerprintedCacheFilter:
             from_cache=False,
         )
 
-    def telemetry(self, roster_checksum: str, license_checksum: str) -> CacheTelemetry:
+    def telemetry(
+        self,
+        roster_checksum: str,
+        license_checksum: str,
+        identity_checksum: str | None = None,
+    ) -> CacheTelemetry:
         """导出缓存命中、未命中与策略指纹失效统计。"""
         with self._lock:
             fp = build_composite_policy_fingerprint(
@@ -247,6 +264,7 @@ class PolicyFingerprintedCacheFilter:
                 stores=self._stores,
                 roster_checksum=roster_checksum,
                 license_checksum=license_checksum,
+                identity_checksum=identity_checksum,
             )
             return CacheTelemetry(
                 active_fingerprint=fp,
